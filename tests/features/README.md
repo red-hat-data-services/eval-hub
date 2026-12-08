@@ -133,11 +133,15 @@ catalogs for runs against a model endpoint:
   formatter requires fields absent from its dataset. The baseline also omits
   the AIME and LiveCodeBench cases.
 - LM Evaluation Harness omits ACLUE, CMMLU, SCROLLS, and Pile tasks that fail
-  dataset loading because remote-code trust is not enabled, including
-  `qasper_freeform`, which requires `trust_remote_code=True`. It also omits
+  dataset loading because remote-code trust is not enabled. It also omits
   `careqa_open_perplexity` and `tinyTruthfulQA`, which require additional
   packages, and the affected HumanEval/MBPP tasks that require code execution
   opt-in or are unavailable in the adapter.
+
+The 3.6 test branch runs `qasper_freeform` and connected `ifeval` so their
+known dataset-loading failures remain visible. `qasper_freeform` requires
+remote-code trust, and the connected `ifeval` dataset schema can fail on the
+shipped adapter ([RHAI-138560](https://redhat.atlassian.net/browse/RHAI-138560)).
 
 These selections do not change the provider catalogs. Individual catalog
 benchmarks can still be run through the opt-in [benchmark smoke suite](../benchmarks/README.md).
