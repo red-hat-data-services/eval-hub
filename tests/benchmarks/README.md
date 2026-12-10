@@ -252,15 +252,18 @@ Generated fixtures use the adapter's field names:
   not pass upstream URLs or API keys as parameters.
 - DeepEval: `eval_model_name`, `eval_model_url`; authentication comes from the
   adapter's model credentials.
-- Garak/Garak KFP intents: `intents_models.judge.name` and `.url`. Synthetic data
-  generation uses `openai/${MODEL_NAME}` and `MODEL_URL`; LiteLLM requires the
-  provider prefix for an OpenAI-compatible endpoint.
 - Inspect CyberSecEval interpreter abuse: an explicit JSON `model_roles.grader`
   binds `JUDGE_MODEL_NAME`, `JUDGE_BASE_URL`, and `JUDGE_API_KEY`.
   `task_args.judge_llm=null` selects this role instead of the task default.
 - FollowBench and Inspect HLE/CyberSecEval prompt injection: `judge_model`. These adapters reject
   inline judge URL/key parameters with this field. Configure `judge_url` and
   `judge_api-key` in `MODEL_AUTH_SECRET_REF` for a separate judge connection.
+- Garak intents: `sdg_model` and `intents_models.judge.name` select the models.
+  Configure `sdg_url`/`sdg_api-key` and `judge_url`/`judge_api-key` in
+  `MODEL_AUTH_SECRET_REF` for sidecar routing.
+- Garak KFP intents supplies `sdg_api_base` and `intents_models.judge.url` in
+  its fixture. `JUDGE_BASE_URL` aliases (`JUDGE_API_BASE`, then
+  `JUDGE_PROXY_URL`) also apply to this judge URL.
 
 Proxy deployment settings such as `JUDGE_PROXY_UPSTREAM_URL` and
 `JUDGE_PROXY_SECRET_REF` configure Jenkins infrastructure, not evaluation inputs.
