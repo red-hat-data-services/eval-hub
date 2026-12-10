@@ -75,6 +75,17 @@ type jobConfig struct {
 	evalHubURL              string // in-cluster URL for sidecar to call eval-hub
 	sidecarBaseURL          string // base URL for adapter/runtime to call sidecar's proxy (config.Sidecar.BaseURL)
 	evalHubInstanceName     string
+	// evalHubServiceIP is the address HostAlias pins for sidecar→EvalHub
+	// callbacks. Defaults to the Service ClusterIP; when Kind/dev networking
+	// workarounds are enabled, prefers this API pod IP (bypass kube-proxy).
+	evalHubServiceIP string
+	// modelServiceHost / modelServiceIP pin the sidecar model proxy target via
+	// HostAlias when Kind/dev networking workarounds are enabled and the model
+	// URL is an in-cluster DNS name. The model URL itself keeps the hostname so
+	// HTTPS TLS SAN checks still succeed. Left empty in production so traffic
+	// follows normal Service DNS / endpoints.
+	modelServiceHost string
+	modelServiceIP   string
 	// evalHubCRNamespace is the namespace of the EvalHub CR (control plane); used for Job labels.
 	evalHubCRNamespace         string
 	mlflowTrackingURI          string
@@ -84,7 +95,7 @@ type jobConfig struct {
 	modelUseDefaultAPIKey      bool   // generation model requests use the mounted api-key by default
 	generationWorkload         bool   // generation runner receives no real model Secret projection
 	modelInternalRefSecretName string // ephemeral internalModelRef secret mounted in adapter; empty when credential injection is not active
-	modelTargetURL             string // real model URL forwarded by the sidecar model proxy; empty for pre-recorded-data jobs
+	modelTargetURL             string // explicit primary model URL forwarded by the sidecar
 	sidecarResources           corev1.ResourceRequirements
 	testDataS3                 s3TestDataConfig
 	testDataPVC                pvcTestDataConfig
@@ -267,9 +278,14 @@ func buildJobConfig(evaluation *api.EvaluationJobResource, provider *api.Provide
 	// pre-recorded-data jobs where no live model endpoint is needed.
 	modelTargetURL := strings.TrimSpace(evaluation.Model.URL)
 
-	// Model auth is only relevant when there is a model URL to authenticate with.
+	// Model auth authenticates the model URL or, for a pre-recorded-data job whose
+	// model URL is empty, the role endpoints the secret declares under <role>_url
+	// keys (any prefix: judge_url, grader_url, sdg_url, ...). Whether the secret
+	// actually declares one is only known once it can be read, in
+	// createBenchmarkResources: without a <role>_url the ref is reset there and
+	// the model auth pipeline stays off, exactly as before.
 	modelAuthSecretRef := ""
-	if modelTargetURL != "" && evaluation.Model.Auth != nil {
+	if evaluation.Model.Auth != nil {
 		modelAuthSecretRef = strings.TrimSpace(evaluation.Model.Auth.SecretRef)
 	}
 
