@@ -968,44 +968,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Result of an event with the nonterminal precondition.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "outcome"
-                  ],
-                  "properties": {
-                    "outcome": {
-                      "type": "string",
-                      "enum": [
-                        "applied",
-                        "already_terminal"
-                      ]
-                    }
-                  }
-                },
-                "examples": {
-                  "applied": {
-                    "summary": "The event was committed.",
-                    "value": {
-                      "outcome": "applied"
-                    }
-                  },
-                  "alreadyTerminal": {
-                    "summary": "The evaluation or benchmark was already terminal.",
-                    "value": {
-                      "outcome": "already_terminal"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "204": {
-            "description": "Successful update for an event without a precondition."
+            "description": "Successful Update"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -1018,16 +982,6 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "description": "An ordinary event conflicts with the current evaluation or benchmark state.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
           }
         }
       }
@@ -5968,13 +5922,6 @@
           },
           "job_meta": {
             "$ref": "#/components/schemas/JobMeta"
-          },
-          "precondition": {
-            "type": "string",
-            "enum": [
-              "nonterminal"
-            ],
-            "description": "Apply the event only while the evaluation and the selected benchmark are both nonterminal."
           }
         }
       },
