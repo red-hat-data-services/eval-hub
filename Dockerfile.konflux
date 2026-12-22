@@ -31,10 +31,11 @@ RUN BUILD_DATE="${BUILD_DATE:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}" && \
     go build -ldflags="${BUILD_LDFLAGS}" -a -o eval-hub ./cmd/eval_hub && \
     go build -ldflags="${BUILD_LDFLAGS}" -a -o eval-runtime-sidecar ./cmd/eval_runtime_sidecar && \
     go build -ldflags="${BUILD_LDFLAGS}" -a -o eval-runtime-init ./cmd/eval_runtime_init && \
-    go build -ldflags="${BUILD_LDFLAGS}" -a -o evalhub-mcp ./cmd/evalhub_mcp
+    go build -ldflags="${BUILD_LDFLAGS}" -a -o evalhub-mcp ./cmd/evalhub_mcp && \
+    go build -ldflags="${BUILD_LDFLAGS}" -a -o eval-generation-worker ./cmd/eval_generation_worker
 
 # Runtime stage
-FROM registry.redhat.io/ubi9/ubi-minimal-pqc:9.8@sha256:d638f3b49b79575329aacdae2739f954effe2467c12147711e73445c4fc97819
+FROM registry.redhat.io/ubi9/ubi-minimal-pqc:9.9@sha256:997d9371fcf2630a422e1ea906025ef2fa1dda2a7b8b359482ca2af72f6b4005
 
 # Create user and app directory
 RUN groupadd -g 1000 evalhub && \
@@ -47,6 +48,7 @@ COPY --from=builder --chown=evalhub:evalhub /build/eval-hub /app/eval-hub
 COPY --from=builder --chown=evalhub:evalhub /build/eval-runtime-sidecar /app/eval-runtime-sidecar
 COPY --from=builder --chown=evalhub:evalhub /build/eval-runtime-init /app/eval-runtime-init
 COPY --from=builder --chown=evalhub:evalhub /build/evalhub-mcp /app/evalhub-mcp
+COPY --from=builder --chown=evalhub:evalhub /build/eval-generation-worker /app/eval-generation-worker
 
 # The swagger source files required for the openapi.yaml and docs
 COPY --chown=evalhub:evalhub docs/openapi.* /app/docs/
